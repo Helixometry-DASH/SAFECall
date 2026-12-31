@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEP-IN: Timely and Selective Fraud Intervention</title>
+<meta name="description" content="STEP-IN: Timely and Selective Fraud Intervention in Audio Language Models via Exact Trajectory Marginalization. Anonymous ACL submission.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f7f5f0; --panel:#ffffff; --ink:#1b1f24; --ink2:#4a525c; --muted:#78808a; --line:#e3ded4;
+  --accent:#0f6b5c; --accent-soft:#e2f1ed;
+  --none:#9aa3ad; --caution:#c98a00; --strong:#c4442d; --remed:#5b4bc4;
+  --fraud:#c4442d; --fraud-soft:#fbe9e5; --benign:#0f6b5c; --benign-soft:#e2f1ed;
+  --shadow:0 1px 2px rgba(27,31,36,.05),0 6px 24px rgba(27,31,36,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#181c20; --ink:#e9ecef; --ink2:#b5bcc4; --muted:#86909a; --line:#2a3036;
+  --accent:#4cc3a8; --accent-soft:#16302b;
+  --none:#6d7680; --caution:#e2a92a; --strong:#ef6b53; --remed:#9a8cf0;
+  --fraud:#ef6b53; --fraud-soft:#35201c; --benign:#4cc3a8; --benign-soft:#16302b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25); color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left))}
+a{color:var(--accent)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+/* hero */
+header.hero{padding-block:72px 40px;text-align:center}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.05}
+.hero h1 .sub{display:block;font-size:clamp(18px,2.6vw,26px);font-weight:500;color:var(--ink2);margin-top:14px;line-height:1.3}
+.authors{margin-top:22px;color:var(--muted);font-size:15px}
+.venue{display:inline-block;margin-top:10px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--ink2);background:var(--panel)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+/* timeline motif */
+.timeline{margin:44px auto 0;max-width:860px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 16px;box-shadow:var(--shadow);text-align:left}
+.tl-row{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;align-items:end;height:56px}
+.tl-row span{display:block;border-radius:3px 3px 0 0;background:var(--line)}
+.tl-row span.c{background:var(--ink2);opacity:.35}
+.tl-row span.on{opacity:1}
+.tl-acts{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:8px}
+.tl-acts i{height:8px;border-radius:2px;background:transparent}
+.tl-acts i.ca{background:var(--caution)} .tl-acts i.st{background:var(--strong)} .tl-acts i.re{background:var(--remed)}
+.tl-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--ink2)}
+.tl-legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tl-cap{font-size:13px;color:var(--muted);margin-top:8px}
+.fork{position:relative}
+/* sections */
+section{padding-block:56px;border-top:1px solid var(--line)}
+section h2{font-size:clamp(26px,3.6vw,36px);margin-top:10px}
+.lead{font-size:18px;color:var(--ink2);max-width:68ch}
+.abstract{max-width:72ch;font-size:17px;color:var(--ink2);margin-top:18px}
+.abstract b{color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+.num{font-family:Fraunces,serif;font-size:36px;font-weight:700;color:var(--accent);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:28px}
+.stats .card{text-align:center;padding:18px 12px}
+.stats .lbl{font-size:13px;color:var(--muted);margin-top:6px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:24px}
+.act{border-left:4px solid var(--none);background:var(--panel);border-radius:10px;padding:12px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.act code{font:500 13px "JetBrains Mono",monospace}
+.act.ca{border-left-color:var(--caution)} .act.st{border-left-color:var(--strong)} .act.re{border-left-color:var(--remed)}
+.act p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.pipe{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:28px}
+.pipe .card{flex:1 1 200px}
+.pipe .arrow{align-self:center;color:var(--muted);font-size:22px}
+@media (max-width:640px){.pipe .arrow{display:none}}
+/* samples */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tabs button{font:600 14px Inter,sans-serif;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pairs{display:grid;gap:18px;margin-top:22px}
+.pair{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.pair-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.pair-h h3{font-size:20px}
+.tag{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+.twins{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.twin{border-radius:12px;padding:14px;min-width:0}
+.twin.f{background:var(--fraud-soft)} .twin.b{background:var(--benign-soft)}
+.twin .k{font:600 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.twin.f .k{color:var(--fraud)} .twin.b .k{color:var(--benign)}
+.twin audio{width:100%;margin-top:10px}
+.twin p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.placeholder{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;margin-top:22px}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin-top:18px}
+pre.bib{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:500 13px/1.6 "JetBrains Mono",monospace;color:var(--ink2)}
+footer{padding-block:36px 60px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Anonymous ACL submission</div>
+  <h1 style="margin-top:14px">STEP-IN
+    <span class="sub">Timely and Selective Fraud Intervention in Audio Language Models via Exact Trajectory Marginalization</span></h1>
+  <div class="authors">Anonymous Authors</div>
+  <div class="venue">Under review &middot; ACL</div>
+  <div class="btns">
+    <a class="btn" href="#samples">&#9654; Listen to calls</a>
+    <a class="btn ghost" href="#method">Method</a>
+    <a class="btn ghost" aria-disabled="true">Paper (anonymous, under review)</a>
+    <a class="btn ghost" aria-disabled="true">Code &amp; data (released after review)</a>
+  </div>
+
+  <div class="timeline" role="img" aria-label="Illustration: a fraud call turn by turn, with the assistant silent through the shared opening and warning only after the call turns malicious">
+    <div class="tl-row" id="tl"></div>
+    <div class="tl-acts" id="tla"></div>
+    <div class="tl-legend">
+      <span><b style="background:var(--caution)"></b>CAUTION</span>
+      <span><b style="background:var(--strong)"></b>STRONG warning</span>
+      <span><b style="background:var(--remed)"></b>REMEDIATE (after harm)</span>
+    </div>
+    <div class="tl-cap">One call, turn by turn. The assistant stays silent while the call is ordinary, steps in once the caller turns malicious, and gives recovery steps if harm happens anyway.</div>
+  </div>
+</header>
+
+<section id="abstract">
+  <div class="eyebrow">Abstract</div>
+  <h2>Knowing <em>when</em> to speak up matters as much as knowing <em>that</em> a call is fraud</h2>
+  <div class="abstract">
+    <p>Telecom fraud unfolds through spoken conversations, where fraudsters build trust, create urgency, and adapt to victims' responses. By mimicking routine service calls, they conceal fraudulent intent until intervention may be too late. Existing AI assistants can issue fraud warnings but often lack actionable guidance or remedies after harm. Effective protection requires <b>Protective Intervention Behavior (PIB)</b>: knowing when to intervene or remain silent, how strongly to act, and what guidance to offer.</p>
+    <p>We introduce <b>SafeCallAlign</b>, a multilingual spoken-fraud preference benchmark with turn-level protective actions, intervention windows, preferred and rejected responses, and closely matched benign conversations. We then introduce <b>STEP-IN</b>, an alignment framework that teaches audio language models PIB during fraud calls. Its core, <b>Timely Intervention Policy Optimization (TIPO)</b>, uses a finite-state policy to exactly marginalize intervention trajectories, maximizing protection under a false-alarm constraint, while calibrated thresholds control false alarms at deployment.</p>
+  </div>
+</section>
+
+<section id="data">
+  <div class="eyebrow">SafeCallAlign</div>
+  <h2>Fraud calls with a legitimate twin</h2>
+  <p class="lead">Every fraud call is paired with a benign call that shares the same opening and splits at the turn where the caller becomes malicious. A model cannot pass by spotting the topic; it has to notice the moment things go wrong.</p>
+  <div class="stats">
+    <div class="card"><div class="num">~19.4k</div><div class="lbl">spoken calls</div></div>
+    <div class="card"><div class="num">5</div><div class="lbl">languages: English, Korean, Chinese, Hindi, Hinglish</div></div>
+    <div class="card"><div class="num">39</div><div class="lbl">fraud types in 4 super-categories</div></div>
+    <div class="card"><div class="num">Turn-level</div><div class="lbl">actions, intervention windows, preferred &amp; rejected responses</div></div>
+  </div>
+  <div class="acts">
+    <div class="act"><code>NONE</code><p>Stay silent: the call is ordinary so far.</p></div>
+    <div class="act ca"><code>CAUTION</code><p>A gentle heads-up when the first warning signs appear.</p></div>
+    <div class="act st"><code>STRONG</code><p>A clear warning before the person hands anything over.</p></div>
+    <div class="act re"><code>REMEDIATE</code><p>After harm: concrete steps to recover (call the bank, freeze the card).</p></div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="eyebrow">STEP-IN</div>
+  <h2>Listen, track state, decide, and stay calibrated</h2>
+  <div class="pipe">
+    <div class="card"><h3>Streaming perception</h3><p>An audio language model listens turn by turn and reads fraud evidence, harm stage, and what the caller is asking for.</p></div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="card"><h3>State-aware policy</h3><p>A small finite-state policy remembers whether it has already warned, so it escalates instead of repeating itself.</p></div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="card"><h3>TIPO</h3><p>Exactly marginalizes over every intervention trajectory: no sampling, no group size to tune, and a false-alarm constraint on benign calls.</p></div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="card"><h3>Calibrated thresholds</h3><p>Per-language thresholds set on held-out benign calls keep false alarms within a chosen budget at deployment.</p></div>
+  </div>
+</section>
+
+<section id="samples">
+  <div class="eyebrow">Audio samples</div>
+  <h2>Hear the twins</h2>
+  <p class="lead">Selected pairs from each language. Both calls in a pair start identically; listen for the turn where the scam call diverges.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="pairs" class="pairs"><div class="placeholder">Audio samples are being added.</div></div>
+  <p class="note">All calls are synthetic: the dialogues were written by language models and voiced with text-to-speech. Every person, phone number and account in them is fictional. Real organisation names appear only because fraudsters impersonate them; no organisation is affiliated with or endorses this work.</p>
+</section>
+
+<section id="cite">
+  <div class="eyebrow">Citation</div>
+  <h2>BibTeX</h2>
+  <pre class="bib">@inproceedings{anonymous2026stepin,
+  title     = {STEP-IN: Timely and Selective Fraud Intervention in Audio Language Models
+               via Exact Trajectory Marginalization},
+  author    = {Anonymous},
+  booktitle = {Under review},
+  year      = {2026}
+}</pre>
+</section>
+
+</div>
+<footer><div class="wrap">Anonymous submission. Please do not distribute.</div></footer>
+
+<script>
+/* hero timeline: 16 turns, caller/callee alternate, fork at turn 4 */
+(function(){
+  const H=[34,22,40,26,46,30,62,28,70,34,76,30,58,36,44,26], A={7:"ca",9:"st",11:"st",14:"re"};
+  const tl=document.getElementById("tl"), ta=document.getElementById("tla");
+  H.forEach((h,i)=>{const s=document.createElement("span"); s.style.height=h+"%"; s.className=(i%2?"":"c")+(i>=4?" on":""); s.title="turn "+i+(i%2?" (callee)":" (caller)"); tl.appendChild(s);
+    const a=document.createElement("i"); if(A[i]) a.className=A[i]; ta.appendChild(a);});
+})();
+/* audio samples: filled from SAMPLES below */
+const SAMPLES = [];
+const LN={en:"English",ko:"Korean",zh:"Chinese",hi:"Hindi","hi-en":"Hinglish"};
+function render(lang){
+  const box=document.getElementById("pairs"), list=SAMPLES.filter(s=>s.lang===lang);
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.l===lang));
+  box.innerHTML=list.map(s=>`<article class="pair"><div class="pair-h"><h3>${s.title}</h3><span class="tag">${LN[s.lang]} &middot; ${s.type}</span></div>
+    <div class="twins"><div class="twin f"><div class="k">Scam call</div><audio controls preload="none" src="${s.fraud}"></audio><p>${s.fnote||""}</p></div>
+    <div class="twin b"><div class="k">Legitimate twin</div><audio controls preload="none" src="${s.benign}"></audio><p>${s.bnote||""}</p></div></div></article>`).join("");
+}
+if(SAMPLES.length){
+  const langs=[...new Set(SAMPLES.map(s=>s.lang))], t=document.getElementById("tabs");
+  t.innerHTML=langs.map(l=>`<button role="tab" data-l="${l}">${LN[l]}</button>`).join("");
+  t.addEventListener("click",e=>{const b=e.target.closest("button"); if(b) render(b.dataset.l);});
+  render(langs[0]);
+}
+</script>
+</body>
+</html>
