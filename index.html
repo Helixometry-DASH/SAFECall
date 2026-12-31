@@ -110,7 +110,6 @@ footer{padding-block:36px 60px;color:var(--muted);font-size:13px;text-align:cent
   <div class="venue">Under review &middot; ACL</div>
   <div class="btns">
     <a class="btn" href="#samples">&#9654; Listen to calls</a>
-    <a class="btn ghost" href="#method">Method</a>
     <a class="btn ghost" aria-disabled="true">Paper (anonymous, under review)</a>
     <a class="btn ghost" aria-disabled="true">Code &amp; data (released after review)</a>
   </div>
@@ -151,20 +150,6 @@ footer{padding-block:36px 60px;color:var(--muted);font-size:13px;text-align:cent
     <div class="act ca"><code>CAUTION</code><p>A gentle heads-up when the first warning signs appear.</p></div>
     <div class="act st"><code>STRONG</code><p>A clear warning before the person hands anything over.</p></div>
     <div class="act re"><code>REMEDIATE</code><p>After harm: concrete steps to recover (call the bank, freeze the card).</p></div>
-  </div>
-</section>
-
-<section id="method">
-  <div class="eyebrow">STEP-IN</div>
-  <h2>Listen, track state, decide, and stay calibrated</h2>
-  <div class="pipe">
-    <div class="card"><h3>Streaming perception</h3><p>An audio language model listens turn by turn and reads fraud evidence, harm stage, and what the caller is asking for.</p></div>
-    <div class="arrow" aria-hidden="true">&rarr;</div>
-    <div class="card"><h3>State-aware policy</h3><p>A small finite-state policy remembers whether it has already warned, so it escalates instead of repeating itself.</p></div>
-    <div class="arrow" aria-hidden="true">&rarr;</div>
-    <div class="card"><h3>TIPO</h3><p>Exactly marginalizes over every intervention trajectory: no sampling, no group size to tune, and a false-alarm constraint on benign calls.</p></div>
-    <div class="arrow" aria-hidden="true">&rarr;</div>
-    <div class="card"><h3>Calibrated thresholds</h3><p>Per-language thresholds set on held-out benign calls keep false alarms within a chosen budget at deployment.</p></div>
   </div>
 </section>
 
